@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paloma Mensajera - Cartas de Amor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Font Definitions */
+        .font-handwritten {
+            font-family: 'Caveat', cursive;
+        }
+        .font-serif-vintage {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-ui {
+            font-family: 'Nunito', sans-serif;
+        }
+
+        /* Baby Blue background gradient */
+        body {
+            background: linear-gradient(135deg, #d8eeff 0%, #e8f4ff 40%, #cce5ff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Cloud Floating Animation */
+        @keyframes floatCloud {
+            0% { transform: translateX(-10%); }
+            50% { transform: translateX(10%); }
+            100% { transform: translateX(-10%); }
+        }
+        .animate-cloud-slow {
+            animation: floatCloud 28s ease-in-out infinite;
+        }
+        .animate-cloud-fast {
+            animation: floatCloud 18s ease-in-out infinite reverse;
+        }
+
+        /* Pigeon Idle Floating Animation */
+        @keyframes pigeonIdle {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-14px) rotate(1.5deg); }
+        }
+        .pigeon-float {
+            animation: pigeonIdle 4s ease-in-out infinite;
+        }
+
+        /* Wing Fluttering */
+        @keyframes wingFlutter {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-8deg) scaleY(0.95); }
+        }
+        .wing-animated {
+            transform-origin: top right;
+            animation: wingFlutter 2.5s ease-in-out infinite;
+        }
+
+        /* Vintage Paper Texture CSS */
+        .parchment-bg {
+            background-color: #fbf6e9;
+            background-image: 
+                radial-gradient(#e2d5bd 10%, transparent 11%),
+                radial-gradient(#d3c2a3 10%, transparent 11%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            box-shadow: inset 0 0 60px rgba(139, 90, 43, 0.15), 0 20px 35px -10px rgba(44, 62, 80, 0.25);
+        }
+
+        .parchment-border {
+            border: 12px solid transparent;
+            border-image: linear-gradient(to bottom right, #d4b886, #ab8650) 1;
+            outline: 2px dashed #8c6838;
+            outline-offset: -8px;
+        }
+
+        /* Sparkle Particle Effect */
+        @keyframes sparkleFade {
+            0% { opacity: 1; transform: scale(0.3) translateY(0); }
+            100% { opacity: 0; transform: scale(1.4) translateY(-40px); }
+        }
+        .sparkle-particle {
+            position: absolute;
+            pointer-events: none;
+            animation: sparkleFade 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        /* Custom Scrollbar for Letter Modal */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(212, 184, 134, 0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ab8650;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="font-ui text-slate-800 antialiased flex flex-col justify-between min-h-screen relative overflow-y-auto">
+
+    <!-- SKY BACKGROUND LAYER -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <!-- Soft Cloud 1 -->
+        <div class="absolute top-12 left-5 w-72 h-28 bg-white/40 rounded-full blur-xl animate-cloud-slow"></div>
+        <div class="absolute top-16 left-32 w-48 h-20 bg-white/50 rounded-full blur-lg animate-cloud-slow"></div>
+        
+        <!-- Soft Cloud 2 -->
+        <div class="absolute top-1/3 right-10 w-96 h-36 bg-white/35 rounded-full blur-2xl animate-cloud-fast"></div>
+        <div class="absolute top-1/3 right-32 w-64 h-24 bg-white/40 rounded-full blur-xl animate-cloud-fast"></div>
+
+        <!-- Soft Cloud 3 Bottom -->
+        <div class="absolute bottom-16 left-1/4 w-80 h-32 bg-white/30 rounded-full blur-xl animate-cloud-slow"></div>
+    </div>
+
+    <!-- HEADER NAVBAR -->
+    <header class="relative z-10 w-full max-w-5xl mx-auto px-6 pt-6 flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+            <span class="text-2xl">🕊️</span>
+            <h1 class="font-serif-vintage text-xl md:text-2xl font-bold tracking-wide text-sky-950/80 drop-shadow-sm">
+                Paloma Mensajera
+            </h1>
+        </div>
+
+        <div class="flex items-center space-x-3">
+            <!-- Audio Toggle Button -->
+            <button id="audioToggleBtn" onclick="toggleAudio()" class="bg-white/70 hover:bg-white text-sky-950 p-2.5 rounded-full shadow-md backdrop-blur-sm transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center" title="Activar/Desactivar Sonido">
+                <svg id="audioOnIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                <svg id="audioOffIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
+            </button>
+
+            <!-- My Letters Sack Button -->
+            <button onclick="openHistoryModal()" class="bg-amber-100/90 hover:bg-amber-50 text-amber-900 font-medium px-4 py-2.5 rounded-2xl shadow-md border border-amber-300/60 backdrop-blur-sm transition-all duration-300 hover:scale-105 active:scale-95 flex items-center space-x-2">
+                <span class="text-lg">✉️</span>
+                <span class="text-sm font-semibold">Mis cartas</span>
+                <span id="letterBadge" class="bg-amber-700 text-white text-xs font-bold px-2 py-0.5 rounded-full hidden">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE HERO SECTION -->
+    <main id="mainScene" class="relative z-10 flex-1 flex flex-col justify-center items-center px-4 py-8 text-center my-auto transition-all duration-700">
+        
+        <!-- PIGEON CONTAINER -->
+        <div id="pigeonWrapper" class="relative cursor-pointer group my-4 p-4 transition-transform duration-500 hover:scale-105 active:scale-95 pigeon-float" onclick="handlePigeonClick()">
+            
+            <!-- Glow background on hover -->
+            <div class="absolute inset-0 bg-white/40 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 scale-125"></div>
+
+            <!-- Cute SVG Pigeon Character -->
+            <svg id="pigeonSvg" class="w-64 h-64 md:w-80 md:h-80 relative z-10 drop-shadow-xl overflow-visible transition-transform duration-300" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Pigeon Shadow -->
+                <ellipse cx="100" cy="180" rx="45" ry="10" fill="#3b729f" opacity="0.25" />
+
+                <g id="pigeonBodyGroup">
+                    <!-- Tail Feathers -->
+                    <path d="M45 125 C 20 135, 15 115, 30 100 C 15 95, 25 80, 50 95 Z" fill="#D6E4EC" stroke="#90A4AE" stroke-width="2" />
+                    <path d="M40 120 C 22 128, 20 110, 35 98 Z" fill="#ECEFF1" />
+
+                    <!-- Main Body -->
+                    <path d="M60 110 C 50 60, 110 40, 155 70 C 175 85, 170 125, 140 145 C 105 165, 65 145, 60 110 Z" fill="#E2E8F0" stroke="#90A4AE" stroke-width="2.5" />
+                    <path d="M75 115 C 70 80, 120 60, 150 85 C 165 100, 155 130, 130 142 C 100 155, 75 135, 75 115 Z" fill="#F8FAFC" />
+
+                    <!-- Soft Chest Gradient/Blush -->
+                    <circle cx="130" cy="115" r="22" fill="#F472B6" opacity="0.2" />
+
+                    <!-- Head -->
+                    <circle cx="140" cy="70" r="30" fill="#E2E8F0" stroke="#90A4AE" stroke-width="2.5" />
+                    <circle cx="140" cy="70" r="28" fill="#F8FAFC" />
+
+                    <!-- Eye (Sweet Blinking) -->
+                    <g id="pigeonEye">
+                        <circle cx="152" cy="64" r="5" fill="#1E293B" />
+                        <circle cx="154" cy="62" r="1.8" fill="white" />
+                    </g>
+
+                    <!-- Beak -->
+                    <path d="M165 68 L182 72 L165 80 Z" fill="#F59E0B" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round" />
+
+                    <!-- Cute Olive Branch / Letter Envelope in beak (Hidden by default) -->
+                    <g id="beakLetter" class="opacity-0 transition-opacity duration-300" transform="translate(165, 73) scale(0.4)">
+                        <rect x="0" y="0" width="30" height="20" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+                        <path d="M0 0 L15 10 L30 0" fill="none" stroke="#b45309" stroke-width="2"/>
+                        <circle cx="15" cy="10" r="3" fill="#dc2626"/>
+                    </g>
+
+                    <!-- Animated Wings -->
+                    <g class="wing-animated">
+                        <path d="M85 105 C 80 75, 125 70, 130 100 C 135 125, 95 130, 85 105 Z" fill="#CBD5E1" stroke="#78909C" stroke-width="2" />
+                        <path d="M92 103 C 88 80, 120 78, 123 100 C 126 118, 98 120, 92 103 Z" fill="#E2E8F0" />
+                    </g>
+
+                    <!-- Little Legs -->
+                    <path d="M95 145 L90 162 M90 162 L84 165 M90 162 L94 166 M90 162 L90 167" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+                    <path d="M115 145 L110 162 M110 162 L104 165 M110 162 L114 166 M110 162 L110 167" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+                </g>
+            </svg>
+        </div>
+
+        <!-- CALL TO ACTION TEXT -->
+        <div class="mt-2 space-y-2 max-w-sm">
+            <p class="font-handwritten text-2xl md:text-3xl text-sky-950 font-bold tracking-wide drop-shadow-sm">
+                Haz clic en la paloma para enviar una carta 💌
+            </p>
+            <p class="text-xs md:text-sm text-sky-900/80 font-medium">
+                Un rinconcito dulce para guardar o volar tus sentimientos.
+            </p>
+        </div>
+    </main>
+
+    <!-- LETTER COMPOSER MODAL (HIDDEN BY DEFAULT) -->
+    <div id="letterModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sky-950/40 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-500">
+        
+        <div id="letterCard" class="relative w-full max-w-lg parchment-bg parchment-border rounded-lg p-6 md:p-8 transform scale-90 transition-transform duration-500 shadow-2xl flex flex-col justify-between min-h-[420px] max-h-[90vh]">
+            
+            <!-- Close Button -->
+            <button onclick="closeLetterModal()" class="absolute top-3 right-3 text-amber-900/60 hover:text-amber-900 p-1 rounded-full transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+
+            <!-- Letter Header Decor -->
+            <div class="text-center mb-4 border-b border-amber-800/20 pb-3">
+                <span class="text-xs uppercase tracking-widest text-amber-900/60 font-serif-vintage">Carta de Amor</span>
+            </div>
+
+            <!-- Text Area for Writing -->
+            <div class="relative flex-1 mb-4 flex flex-col">
+                <textarea id="letterTextArea" rows="7" placeholder="Escribe tu mensaje aquí..." class="w-full h-full bg-transparent font-handwritten text-2xl text-amber-950 placeholder-amber-800/40 focus:outline-none resize-none leading-relaxed p-1" oninput="updateCharCount()"></textarea>
+                <div class="text-right text-xs font-serif-vintage text-amber-900/50 mt-1">
+                    <span id="charCount">0</span> caracteres
+                </div>
+            </div>
+
+            <!-- Letter Footer / Actions -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-amber-800/20">
+                <div class="text-xs font-serif-vintage text-amber-900/70 italic flex items-center space-x-1">
+                    <span>Entregado con amor</span>
+                    <span>🌿</span>
+                </div>
+
+                <button onclick="sendLetter()" class="w-full sm:w-auto bg-amber-800 hover:bg-amber-900 text-amber-50 font-serif-vintage px-6 py-2.5 rounded-full shadow-lg border border-amber-700/50 flex items-center justify-center space-x-2 transition-all duration-300 hover:scale-105 active:scale-95 group">
+                    <span>Enviar carta</span>
+                    <span class="group-hover:translate-x-1 transition-transform">🕊️</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- "MIS CARTAS" HISTORY MODAL -->
+    <div id="historyModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-emerald-950/40 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-500">
+        
+        <div id="historyCard" class="relative w-full max-w-2xl parchment-bg parchment-border rounded-lg p-6 md:p-8 transform scale-90 transition-transform duration-500 shadow-2xl flex flex-col h-[80vh]">
+            
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-6 border-b border-amber-800/20 pb-4">
+                <div>
+                    <h2 class="font-serif-vintage text-2xl text-amber-950 font-bold">Mis Cartas Guardadas</h2>
+                    <p class="text-xs text-amber-800/70">Un baúl de recuerdos de todos tus mensajes enviados.</p>
+                </div>
+                <button onclick="closeHistoryModal()" class="text-amber-900/60 hover:text-amber-900 p-1 rounded-full transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- List Container -->
+            <div id="lettersList" class="flex-1 overflow-y-auto space-y-3 pr-2">
+                <!-- Dynamically populated via JS -->
+            </div>
+
+            <!-- Footer controls -->
+            <div class="mt-4 pt-3 border-t border-amber-800/20 flex justify-between items-center">
+                <button id="clearAllBtn" onclick="clearAllLetters()" class="text-xs text-red-700 hover:text-red-900 underline font-medium opacity-80 hover:opacity-100 transition-opacity">
+                    Vaciar historial
+                </button>
+                <button onclick="closeHistoryModal()" class="bg-amber-800 text-amber-50 text-xs px-5 py-2 rounded-full font-serif-vintage hover:bg-amber-900">
+                    Cerrar baúl
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- READ SINGLE LETTER MODAL VIEW -->
+    <div id="readModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-emerald-950/50 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300">
+        <div id="readCard" class="relative w-full max-w-lg parchment-bg parchment-border rounded-lg p-6 md:p-8 transform scale-90 transition-transform duration-300 shadow-2xl flex flex-col justify-between max-h-[85vh]">
+            <button onclick="closeReadModal()" class="absolute top-3 right-3 text-amber-900/60 hover:text-amber-900 p-1">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <div class="mb-2 text-xs font-serif-vintage text-amber-800/60 text-right" id="readDate">--/--/----</div>
+            <div class="overflow-y-auto my-4 max-h-[50vh] pr-2">
+                <p id="readBody" class="font-handwritten text-2xl text-amber-950 leading-relaxed whitespace-pre-wrap"></p>
+            </div>
+            <div class="text-center pt-3 border-t border-amber-800/20">
+                <button onclick="closeReadModal()" class="bg-amber-800 text-amber-50 text-xs px-6 py-2 rounded-full font-serif-vintage">Guardar nuevamente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 bg-amber-900 text-amber-50 text-sm font-medium px-5 py-2.5 rounded-full shadow-lg border border-amber-700/50 opacity-0 pointer-events-none transition-all duration-300 flex items-center space-x-2">
+        <span id="toastMsg">Mensaje...</span>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 w-full text-center py-4 text-xs text-sky-950/60 font-medium">
+        Hecho con ♡ para enviar amor al cielo
+    </footer>
+
+    <script>
+        // --- APP STATE & LOCALSTORAGE ---
+        let letters = [];
+        let isAudioEnabled = false;
+        let audioCtx = null;
+
+        // Load letters on startup
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedLetters();
+            updateCharCount();
+        });
+
+        function loadSavedLetters() {
+            const saved = localStorage.getItem('paloma_mensajera_letters');
+            if (saved) {
+                try {
+                    letters = JSON.parse(saved);
+                } catch(e) {
+                    letters = [];
+                }
+            }
+            updateLetterBadge();
+        }
+
+        function saveLettersToStorage() {
+            localStorage.setItem('paloma_mensajera_letters', JSON.stringify(letters));
+            updateLetterBadge();
+        }
+
+        function updateLetterBadge() {
+            const badge = document.getElementById('letterBadge');
+            if (letters.length > 0) {
+                badge.innerText = letters.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // --- SYNTHESIZED SOUND EFFECTS (NO EXTERNAL FILES) ---
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleAudio() {
+            initAudio();
+            isAudioEnabled = !isAudioEnabled;
+            document.getElementById('audioOnIcon').classList.toggle('hidden', !isAudioEnabled);
+            document.getElementById('audioOffIcon').classList.toggle('hidden', isAudioEnabled);
+            
+            if (isAudioEnabled) {
+                playChimeSound();
+                showToast("Sonidos activados 🎵");
+            } else {
+                showToast("Sonidos desactivados 🔇");
+            }
+        }
+
+        function playChimeSound() {
+            if (!isAudioEnabled || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now); // C5
+            osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.3); // G5
+
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.4);
+        }
+
+        function playFlutterSound() {
+            if (!isAudioEnabled || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            for (let i = 0; i < 5; i++) {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300 + Math.random() * 200, now + i * 0.08);
+                gain.gain.setValueAtTime(0.08, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.07);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + i * 0.08);
+                osc.stop(now + i * 0.08 + 0.07);
+            }
+        }
+
+        // --- INTERACTION LOGIC ---
+        function handlePigeonClick() {
+            playChimeSound();
+            createSparklesAroundPigeon();
+            openLetterModal();
+        }
+
+        function createSparklesAroundPigeon() {
+            const pigeon = document.getElementById('pigeonWrapper');
+            const rect = pigeon.getBoundingClientRect();
+            
+            for (let i = 0; i < 8; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle-particle text-xl';
+                sparkle.innerHTML = ['✨', '💖', '🌸', '✨'][Math.floor(Math.random() * 4)];
+                
+                const offsetX = (Math.random() - 0.5) * rect.width * 0.8;
+                const offsetY = (Math.random() - 0.5) * rect.height * 0.8;
+                
+                sparkle.style.left = `${rect.left + rect.width / 2 + offsetX}px`;
+                sparkle.style.top = `${rect.top + rect.height / 2 + offsetY}px`;
+                
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1200);
+            }
+        }
+
+        // --- LETTER MODAL LOGIC ---
+        function openLetterModal() {
+            const modal = document.getElementById('letterModal');
+            const card = document.getElementById('letterCard');
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+            modal.classList.add('opacity-100');
+            card.classList.remove('scale-90');
+            card.classList.add('scale-100');
+            
+            setTimeout(() => {
+                document.getElementById('letterTextArea').focus();
+            }, 300);
+        }
+
+        function closeLetterModal() {
+            const modal = document.getElementById('letterModal');
+            const card = document.getElementById('letterCard');
+            modal.classList.add('pointer-events-none', 'opacity-0');
+            modal.classList.remove('opacity-100');
+            card.classList.add('scale-90');
+            card.classList.remove('scale-100');
+        }
+
+        function updateCharCount() {
+            const text = document.getElementById('letterTextArea').value;
+            document.getElementById('charCount').innerText = text.length;
+        }
+
+        // --- SEND LETTER & ANIMATION SEQUENCE ---
+        function sendLetter() {
+            const text = document.getElementById('letterTextArea').value.trim();
+
+            if (!text) {
+                showToast("Escribe un mensaje antes de enviarlo 💌");
+                return;
+            }
+
+            // Save letter to storage
+            const newLetter = {
+                id: Date.now(),
+                text: text,
+                date: new Date().toLocaleDateString('es-ES', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                }),
+                time: new Date().toLocaleTimeString('es-ES', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+            };
+
+            letters.unshift(newLetter);
+            saveLettersToStorage();
+
+            // Clear textarea
+            document.getElementById('letterTextArea').value = '';
+            updateCharCount();
+
+            // Close modal with fold/send animation
+            closeLetterModal();
+
+            // Trigger Pigeon Fly Sequence
+            startPigeonFlightSequence();
+        }
+
+        function startPigeonFlightSequence() {
+            const pigeonWrapper = document.getElementById('pigeonWrapper');
+            const pigeonSvg = document.getElementById('pigeonSvg');
+            const beakLetter = document.getElementById('beakLetter');
+
+            playFlutterSound();
+
+            // Step 1: Pigeon swoops in to grab letter
+            pigeonWrapper.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            pigeonWrapper.style.transform = 'scale(1.15) rotate(-5deg)';
+            
+            setTimeout(() => {
+                // Show letter in beak
+                beakLetter.classList.remove('opacity-0');
+                showToast("¡La paloma ha tomado tu carta! 🕊️");
+                
+                // Step 2: Fly off screen towards top right
+                setTimeout(() => {
+                    playFlutterSound();
+                    pigeonWrapper.style.transition = 'transform 1.8s ease-in-out, opacity 1.5s ease-in-out';
+                    pigeonWrapper.style.transform = 'translate(100vw, -100vh) scale(0.5) rotate(15deg)';
+                    pigeonWrapper.style.opacity = '0';
+
+                    // Spawn trail particles during flight
+                    const flightInterval = setInterval(() => {
+                        const rect = pigeonWrapper.getBoundingClientRect();
+                        const sparkle = document.createElement('div');
+                        sparkle.className = 'sparkle-particle text-lg';
+                        sparkle.innerHTML = ['✨', '💌', '🌸', '💖'][Math.floor(Math.random() * 4)];
+                        sparkle.style.left = `${rect.left + 50}px`;
+                        sparkle.style.top = `${rect.top + 50}px`;
+                        document.body.appendChild(sparkle);
+                        setTimeout(() => sparkle.remove(), 1000);
+                    }, 120);
+
+                    // Step 3: Reset pigeon back to center smoothly
+                    setTimeout(() => {
+                        clearInterval(flightInterval);
+                        beakLetter.classList.add('opacity-0');
+                        pigeonWrapper.style.transition = 'none';
+                        pigeonWrapper.style.transform = 'translate(-100vw, 50vh) scale(0.8)';
+                        
+                        // Force reflow
+                        pigeonWrapper.offsetHeight;
+
+                        pigeonWrapper.style.transition = 'transform 1.2s ease-out, opacity 1s ease-out';
+                        pigeonWrapper.style.transform = 'translate(0, 0) scale(1) rotate(0deg)';
+                        pigeonWrapper.style.opacity = '1';
+
+                        showToast("¡Tu carta está en camino al corazón indicado! 💕");
+                    }, 2000);
+
+                }, 800);
+            }, 600);
+        }
+
+        // --- HISTORY MODAL LOGIC ---
+        function openHistoryModal() {
+            renderHistoryList();
+            const modal = document.getElementById('historyModal');
+            const card = document.getElementById('historyCard');
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+            modal.classList.add('opacity-100');
+            card.classList.remove('scale-90');
+            card.classList.add('scale-100');
+        }
+
+        function closeHistoryModal() {
+            const modal = document.getElementById('historyModal');
+            const card = document.getElementById('historyCard');
+            modal.classList.add('pointer-events-none', 'opacity-0');
+            modal.classList.remove('opacity-100');
+            card.classList.add('scale-90');
+            card.classList.remove('scale-100');
+        }
+
+        function renderHistoryList() {
+            const listContainer = document.getElementById('lettersList');
+            if (letters.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-12 text-amber-900/50">
+                        <span class="text-4xl block mb-2">📭</span>
+                        <p class="font-serif-vintage text-base">Aún no has enviado ninguna carta.</p>
+                        <p class="text-xs">Haz clic en la paloma para redactar tu primer mensaje.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = letters.map(letter => `
+                <div class="bg-amber-100/60 hover:bg-amber-100 border border-amber-800/20 rounded-lg p-4 transition-all duration-200 flex justify-between items-center group cursor-pointer" onclick="readLetter(${letter.id})">
+                    <div class="flex-1 pr-4">
+                        <div class="flex items-center space-x-2 text-xs font-serif-vintage text-amber-900/60 mb-1">
+                            <span>📅 ${letter.date}</span>
+                            <span>•</span>
+                            <span>⏰ ${letter.time}</span>
+                        </div>
+                        <p class="font-handwritten text-xl text-amber-950 line-clamp-2 leading-tight">
+                            "${escapeHtml(letter.text)}"
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="event.stopPropagation(); deleteLetter(${letter.id})" class="text-amber-900/40 hover:text-red-700 p-1.5 rounded-full hover:bg-amber-200/50 transition-colors" title="Eliminar carta">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                        <span class="text-amber-900/40 group-hover:translate-x-1 transition-transform text-lg">💌</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function readLetter(id) {
+            const letter = letters.find(l => l.id === id);
+            if (!letter) return;
+
+            document.getElementById('readDate').innerText = `${letter.date} - ${letter.time}`;
+            document.getElementById('readBody').innerText = letter.text;
+
+            const modal = document.getElementById('readModal');
+            const card = document.getElementById('readCard');
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+            modal.classList.add('opacity-100');
+            card.classList.remove('scale-90');
+            card.classList.add('scale-100');
+        }
+
+        function closeReadModal() {
+            const modal = document.getElementById('readModal');
+            const card = document.getElementById('readCard');
+            modal.classList.add('pointer-events-none', 'opacity-0');
+            modal.classList.remove('opacity-100');
+            card.classList.add('scale-90');
+            card.classList.remove('scale-100');
+        }
+
+        function deleteLetter(id) {
+            letters = letters.filter(l => l.id !== id);
+            saveLettersToStorage();
+            renderHistoryList();
+            showToast("Carta eliminada 🗑️");
+        }
+
+        function clearAllLetters() {
+            if (letters.length === 0) return;
+            if (confirm("¿Estás seguro de que deseas borrar todas las cartas guardadas?")) {
+                letters = [];
+                saveLettersToStorage();
+                renderHistoryList();
+                showToast("Historial vaciado 🧹");
+            }
+        }
+
+        // --- UTILS ---
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
